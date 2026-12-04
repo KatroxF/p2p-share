@@ -32,5 +32,16 @@ async def signaling(websocket:WebSocket,code:str):
     if room_manager.room_is_full(code):
         await websocket.close(code=4003,reason="Room is full")
         return
+    peer_count = room_manager.add_peer(code, websocket)
+    if peer_count == room_manager.MAX_PEERS:
+        await room_manager.notify_first_peer(code)
+    try:
+        while True:
+            message=await websocket.receive_json()
+            await room_manager.relay_message(code,websocket,message)
+    except WebSocketDisconnect:
+        pass
+    finally:
+        await room_manager.remove_peer(code,websocket)
 
 
