@@ -38,7 +38,13 @@ async def notify_first_peer(code:str):
 async def relay_message(code: str, sender: WebSocket, message: dict):
     for peer in list(rooms.get(code, [])):
         if peer is not sender: #Prevents sending the message back to the person who originally sent it.
-            await peer.send_json(message)
+            try:
+                await peer.send_json(message)
+            except Exception:
+                pass
+
+            
+        
 
 async def remove_peer(code: str, websocket: WebSocket):
     peers = rooms.get(code)
@@ -48,3 +54,12 @@ async def remove_peer(code: str, websocket: WebSocket):
 
     if websocket in peers:
         peers.remove(websocket)
+    for peer in list(peers):
+        try:
+            await peer.send_json({
+                "type":"peer_left"
+            })
+        except Exception:
+            pass
+    if not peers:
+        rooms.pop(code,None)
