@@ -1,6 +1,7 @@
 import random
 import string
 from fastapi import WebSocket
+import secrets
 
 CODE_LENGTH=6
 MAXPEERS=2
@@ -8,8 +9,9 @@ MAXPEERS=2
 rooms:dict[str,list[WebSocket]]={}
 
 def generate_code()->str:
+    alphabet=string.ascii_uppercase+string.digits
     while True:
-        code="".join(random.choice(string.ascii_letters,string.digits,k=CODE_LENGTH))
+        code="".join(secrets.choice(alphabet) for _ in range(CODE_LENGTH))
         if code not in rooms:
             return code
 
