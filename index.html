@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>P2P File Share</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>P2P File Share</h1>
+      <p class="intro">Send a file straight to another browser. The server only helps the two of you connect, and the file never passes through it.</p>
+    </header>
+
+    <section class="wire" id="wire" data-state="idle" aria-label="Connection between the two devices">
+      <span class="end"><span class="dot"></span>You</span>
+      <div class="track" id="track" role="progressbar" aria-label="Transfer progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="fill" id="fill"></div>
+      </div>
+      <span class="end">Other device<span class="dot"></span></span>
+    </section>
+
+    <p id="status" class="status" role="status" aria-live="polite">Not connected. Choose a file to send, or join a room with a code.</p>
+    <p id="progress-label" class="meta"></p>
+    <p id="route" class="meta"></p>
+
+    <div class="panels">
+      <section class="panel" aria-labelledby="send-title">
+        <h2 id="send-title">Send a file</h2>
+        <label class="button secondary" for="file-input">Choose a file</label>
+        <input id="file-input" type="file" hidden>
+        <p id="file-name" class="meta">No file chosen</p>
+        <button id="send-btn" class="button primary" type="button">Create room</button>
+
+        <div id="code-box" class="code-box" hidden>
+          <p class="meta">Give this code to the person receiving the file.</p>
+          <div class="code-row">
+            <span id="code" class="code"></span>
+            <button id="copy-btn" class="button secondary" type="button">Copy code</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="receive-title">
+        <h2 id="receive-title">Receive a file</h2>
+        <label for="join-code">Room code</label>
+        <input id="join-code" class="code-input" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7P2QX">
+        <button id="join-btn" class="button primary" type="button">Join room</button>
+      </section>
+    </div>
+
+    <div id="download" class="download" hidden>
+      <a id="download-link" class="button primary">Download</a>
+    </div>
+
+    <button id="reset-btn" class="link-button" type="button" hidden>Start over</button>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
