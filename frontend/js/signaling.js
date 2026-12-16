@@ -9,3 +9,22 @@ export async function createRoom(){
     const data=await response.json()
     return data.code
 }
+
+export function openSignaling(code, { onMessage, onClose }) {
+  const protocol = location.protocol === "https:" ? "wss" : "ws";
+  const socket = new WebSocket(`${protocol}://${location.host}/ws/${code}`);
+
+  socket.onmessage = (event) => onMessage(JSON.parse(event.data));
+  socket.onclose = (event) => onClose(event);
+
+  return {
+    send(message) {
+      if (socket.readyState === WebSocket.OPEN) {
+        socket.send(JSON.stringify(message));
+      }
+    },
+    close() {
+      socket.close();
+    },
+  };
+}
