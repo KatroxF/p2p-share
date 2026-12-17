@@ -2,11 +2,15 @@ import secrets
 import string
 
 from fastapi import WebSocket
+import asyncio
 
 CODE_LENGTH=6
 MAX_PEERS=2
 
+#asyncio.Lock() prevents multiple asynchronous tasks (coroutines) from accessing a critical section of code simultaneously.
+
 rooms:dict[str,list[WebSocket]]={}
+room_lock=asyncio.Lock()
 
 
 def generate_code()->str:
@@ -16,23 +20,30 @@ def generate_code()->str:
         if code not in rooms:
             return code
 
-def create_room()->str:
-    code=generate_code()
-    rooms[code]=[]
-    return code
+async def create_room()->str:
+    async with room_lock:
+        code = generate_code()
+        rooms[code] = []
+        return code
+        
 
-def room_exists(code:str)->bool:
-    return code in rooms
+    
 
-def room_is_full(code:str)->bool:
-    return len(rooms[code])>=MAX_PEERS
+
 
 def active_rooms() -> int:
     return len(rooms)
 
-def add_peer(code:str,websocket:WebSocket)->int:
-    rooms[code].append(websocket)
-    return len(rooms[code])
+async def join_room(code:str,websocket:WebSocket):
+    async with room_lock:
+        if code not in rooms:
+            return "not_found"
+        if len(rooms[code])>=MAX_PEERS:
+            return "full"
+        rooms[code].append(websocket)
+        return len(rooms[code])
+
+
 
 async def notify_first_peer(code:str):
     await rooms[code][0].send_json({

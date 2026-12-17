@@ -47,11 +47,8 @@ async def create_room(request: Request):
         limit=10,
         window=60
     )
-
-    print("STEP 3: Rate limit passed")
-
     code = room_manager.create_room()
-    print("STEP 4: Room created:", code)
+    
 
     return {"code": code}
 
@@ -59,15 +56,23 @@ async def create_room(request: Request):
 async def signaling(websocket:WebSocket,code:str):
     code=code.upper()
     await websocket.accept()
-    if not room_manager.room_exists(code):
-        await websocket.close(code=4004,reason="Room not found")
+    result=await room_manager.join_room(code,websocket)
+    if(result=="not_found"):
+        await websocket.close(
+            code=4004,
+            reason="Room not found"
+        )
         return
-    if room_manager.room_is_full(code):
-        await websocket.close(code=4003,reason="Room is full")
+    if(result=="full"):
+        await websocket.close(
+            code=4003,
+            reason="Room is full"
+        )
         return
-    peer_count = room_manager.add_peer(code, websocket)
-    if peer_count == room_manager.MAX_PEERS:
+    peer_count=result
+    if peer_count==room_manager.MAX_PEERS:
         await room_manager.notify_first_peer(code)
+    
     try:
         while True:
             message=await websocket.receive_json()
