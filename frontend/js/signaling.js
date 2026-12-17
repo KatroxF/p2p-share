@@ -1,13 +1,19 @@
-export async function createRoom(){
-    const response=await fetch("/rooms",{method:"POST"});
-    if(response.status==429){
-        throw new Error("Too many rooms created. Wait a minute and try again.")
-
-    }if(!response.ok){
-        throw new Error("Could not create a room. Check that the server is running.");
-    }
-    const data=await response.json()
-    return data.code
+// Talks to the FastAPI signaling server. Only small setup messages go through here.
+export async function createRoom() {
+  let response;
+  try {
+    response = await fetch("/rooms", { method: "POST" });
+  } catch {
+    throw new Error("Cannot reach the server. Open this page from the FastAPI server (http://localhost:8000) and check that it is running.");
+  }
+  if (response.status === 429) {
+    throw new Error("Too many rooms created. Wait a minute and try again.");
+  }
+  if (!response.ok) {
+    throw new Error(`The server returned error ${response.status} when creating the room. Check the server terminal for details.`);
+  }
+  const data = await response.json();
+  return data.code;
 }
 
 export function openSignaling(code, { onMessage, onClose }) {

@@ -50,7 +50,7 @@ async function flushCandidates(pc) {
   pc.pendingCandidates = [];
 }
 
-
+// Returns "direct", "relay" or "unknown". Useful for comparing P2P and TURN speeds later.
 export async function getConnectionType(pc) {
   const stats = await pc.getStats();
   let pair = null;

@@ -1,12 +1,13 @@
-import random
-import string
-from fastapi import WebSocket
 import secrets
+import string
+
+from fastapi import WebSocket
 
 CODE_LENGTH=6
-MAXPEERS=2
+MAX_PEERS=2
 
 rooms:dict[str,list[WebSocket]]={}
+
 
 def generate_code()->str:
     alphabet=string.ascii_uppercase+string.digits
@@ -24,7 +25,7 @@ def room_exists(code:str)->bool:
     return code in rooms
 
 def room_is_full(code:str)->bool:
-    return len(rooms[code])>=MAXPEERS
+    return len(rooms[code])>=MAX_PEERS
 
 def active_rooms() -> int:
     return len(rooms)
