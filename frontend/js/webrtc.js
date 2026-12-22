@@ -1,5 +1,4 @@
-// WebRTC connection setup. The offer, answer and ICE messages travel through signaling.
-// Add ?relay to the page address to force all traffic through the TURN server (for testing).
+
 const FORCE_RELAY = new URLSearchParams(location.search).has("relay");
 
 export function createPeerConnection(signaling, iceServers, onStateChange) {

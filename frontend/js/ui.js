@@ -1,4 +1,4 @@
-//no webrtc logic only ui here
+
 const $ = (id) => document.getElementById(id);
 
 export function formatBytes(bytes) {

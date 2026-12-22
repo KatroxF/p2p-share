@@ -1,15 +1,15 @@
-const CHUNK_SIZE = 16 * 1024;        // size of each message on the data channel
-const BLOCK_SIZE = 1024 * 1024;      // how much of the file we read from disk at once
-const BUFFER_HIGH = 1024 * 1024;     // pause sending above this
-const BUFFER_LOW = 256 * 1024;       // resume sending below this
+const CHUNK_SIZE = 16 * 1024;        
+const BLOCK_SIZE = 1024 * 1024;      
+const BUFFER_HIGH = 1024 * 1024;     
+const BUFFER_LOW = 256 * 1024;       
 
 export async function sendFile(channel, file, onProgress) {
   channel.bufferedAmountLowThreshold = BUFFER_LOW;
 
-  // 1. Tell the receiver what is coming.
+ 
   channel.send(JSON.stringify({ type: "meta", name: file.name, size: file.size, mime: file.type }));
 
-  // 2. Send the file in small chunks, pausing when the channel buffer is full.
+  
   let offset = 0;
   while (offset < file.size) {
     const block = await file.slice(offset, offset + BLOCK_SIZE).arrayBuffer();
@@ -26,7 +26,7 @@ export async function sendFile(channel, file, onProgress) {
     onProgress(offset, file.size);
   }
 
-  // 3. Wait until everything has actually left the buffer, then tell the receiver we are done.
+  
   channel.bufferedAmountLowThreshold = 0;
   if (channel.bufferedAmount > 0) {
     await waitForDrain(channel);

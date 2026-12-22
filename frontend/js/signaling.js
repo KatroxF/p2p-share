@@ -1,4 +1,4 @@
-// Talks to the FastAPI signaling server. Only small setup messages go through here.
+
 export async function createRoom() {
   let response;
   try {
@@ -35,8 +35,7 @@ export function openSignaling(code, { onMessage, onClose }) {
   };
 }
 
-// Asks the server for STUN/TURN servers. TURN passwords are short-lived and made by the backend.
-// If the request fails, fall back to STUN only so the app still works on friendly networks.
+
 export async function loadIceServers() {
   try {
     const response = await fetch("/turn-credentials");

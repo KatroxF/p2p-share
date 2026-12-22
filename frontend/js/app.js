@@ -1,4 +1,4 @@
-import { createRoom, openSignaling } from "./signaling.js";
+import { createRoom, openSignaling, loadIceServers } from "./signaling.js";
 import { createPeerConnection, makeOffer, handleSignal, getConnectionType } from "./webrtc.js";
 import { sendFile } from "./sender.js";
 import { createReceiver } from "./receiver.js";
@@ -6,13 +6,14 @@ import * as ui from "./ui.js";
 
 let signaling = null;
 let pc = null;
+let iceServers = [];
 let selectedFile = null;
 let channelOpen = false;
 let finished = false;
 let startTime = 0;
 let lastPaint = 0;
 
-
+// ---------- progress ----------
 
 function resetSpeed() {
   startTime = 0;
@@ -22,7 +23,7 @@ function resetSpeed() {
 function onProgress(done, total) {
   const now = performance.now();
   if (!startTime) startTime = now;
-  if (done < total && now - lastPaint < 100) return; 
+  if (done < total && now - lastPaint < 100) return; // don't repaint on every chunk
   lastPaint = now;
 
   const seconds = Math.max((now - startTime) / 1000, 0.001);
@@ -30,7 +31,7 @@ function onProgress(done, total) {
   ui.setProgress(done / total, `${percent}% (${ui.formatBytes(done / seconds)}/s)`);
 }
 
-
+// ---------- end states ----------
 
 function fail(message) {
   finished = true;
@@ -50,9 +51,9 @@ function finish(message) {
 
 
 function createPeer(role) {
-  const peer = createPeerConnection(signaling, (state) => {
+  const peer = createPeerConnection(signaling, iceServers, (state) => {
     if (state === "failed" && !finished) {
-      fail("Could not connect. This network may block direct connections and need a relay (TURN) server.");
+      fail("Could not connect. This network blocks direct connections, and the relay (TURN) server could not be reached.");
     }
   });
   if (role === "receiver") {
@@ -69,7 +70,7 @@ async function markConnected() {
     if (type === "direct") ui.setRoute("Direct connection between the two devices.");
     if (type === "relay") ui.setRoute("Connected through a relay server.");
   } catch {
-    
+    // connection type is only informational
   }
 }
 
@@ -114,7 +115,7 @@ function setupReceiverChannel(channel) {
       finish("File received.");
 
       const link = document.getElementById("download-link");
-      link.click(); 
+      link.click(); // starts the download; the button stays in case the browser blocks it
     },
   });
 
@@ -170,6 +171,7 @@ async function startSending() {
   ui.lockPanels();
   ui.setLinkState("waiting");
   try {
+    iceServers = await loadIceServers();
     const code = await createRoom();
     ui.showCode(code);
     ui.setStatus("Room created. Share the code and wait for the other person to join.");
@@ -179,7 +181,7 @@ async function startSending() {
   }
 }
 
-function startReceiving() {
+async function startReceiving() {
   const code = ui.getJoinCode();
   if (code.length !== 6) {
     ui.setStatus("Enter the 6-character room code.", "error");
@@ -188,6 +190,7 @@ function startReceiving() {
   ui.lockPanels();
   ui.setLinkState("waiting");
   ui.setStatus("Joining room…");
+  iceServers = await loadIceServers();
   connect(code, "receiver");
 }
 
