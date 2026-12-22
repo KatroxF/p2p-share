@@ -6,6 +6,7 @@ from app.utils.rate_limit import rate_limit
 from fastapi.middleware.cors import CORSMiddleware
 from pathlib import Path
 from fastapi.staticfiles import StaticFiles
+from app.utils.turn import get_ice_servers
 import asyncio
 app=FastAPI()
 
@@ -52,6 +53,12 @@ async def create_room(request: Request):
     
 
     return {"code": code}
+
+@app.get("/turn-credentials", response_model=schemas.IceConfig, response_model_exclude_none=True)
+async def turn_credentials(request: Request):
+    ip_client = get_client_ip(request)
+    await rate_limit(f"turn:{ip_client}", limit=20, window=60)
+    return {"ice_servers": get_ice_servers()}
 
 @app.websocket("/ws/{code}")
 async def signaling(websocket:WebSocket,code:str):

@@ -1,11 +1,12 @@
 // WebRTC connection setup. The offer, answer and ICE messages travel through signaling.
-// Add a TURN server here later so connections still work behind strict firewalls.
-const ICE_CONFIG = {
-  iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
-};
+// Add ?relay to the page address to force all traffic through the TURN server (for testing).
+const FORCE_RELAY = new URLSearchParams(location.search).has("relay");
 
-export function createPeerConnection(signaling, onStateChange) {
-  const pc = new RTCPeerConnection(ICE_CONFIG);
+export function createPeerConnection(signaling, iceServers, onStateChange) {
+  const pc = new RTCPeerConnection({
+    iceServers,
+    iceTransportPolicy: FORCE_RELAY ? "relay" : "all",
+  });
   pc.pendingCandidates = [];
 
   pc.onicecandidate = (event) => {

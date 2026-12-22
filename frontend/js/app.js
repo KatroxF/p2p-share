@@ -12,7 +12,7 @@ let finished = false;
 let startTime = 0;
 let lastPaint = 0;
 
-// ---------- progress ----------
+
 
 function resetSpeed() {
   startTime = 0;
@@ -22,7 +22,7 @@ function resetSpeed() {
 function onProgress(done, total) {
   const now = performance.now();
   if (!startTime) startTime = now;
-  if (done < total && now - lastPaint < 100) return; // don't repaint on every chunk
+  if (done < total && now - lastPaint < 100) return; 
   lastPaint = now;
 
   const seconds = Math.max((now - startTime) / 1000, 0.001);
@@ -30,7 +30,7 @@ function onProgress(done, total) {
   ui.setProgress(done / total, `${percent}% (${ui.formatBytes(done / seconds)}/s)`);
 }
 
-// ---------- end states ----------
+
 
 function fail(message) {
   finished = true;
@@ -47,7 +47,7 @@ function finish(message) {
   signaling?.close(); // the server is no longer needed once the file is across
 }
 
-// ---------- WebRTC wiring ----------
+
 
 function createPeer(role) {
   const peer = createPeerConnection(signaling, (state) => {
@@ -69,7 +69,7 @@ async function markConnected() {
     if (type === "direct") ui.setRoute("Direct connection between the two devices.");
     if (type === "relay") ui.setRoute("Connected through a relay server.");
   } catch {
-    // connection type is only informational
+    
   }
 }
 
@@ -114,7 +114,7 @@ function setupReceiverChannel(channel) {
       finish("File received.");
 
       const link = document.getElementById("download-link");
-      link.click(); // starts the download; the button stays in case the browser blocks it
+      link.click(); 
     },
   });
 
@@ -126,7 +126,7 @@ function setupReceiverChannel(channel) {
   };
 }
 
-// ---------- signaling ----------
+
 
 async function onSignal(message, role) {
   if (message.type === "peer-left") {
@@ -160,7 +160,7 @@ function connect(code, role) {
   });
 }
 
-// ---------- user actions ----------
+
 
 async function startSending() {
   if (!selectedFile) {

@@ -1,5 +1,4 @@
-// Collects the chunks and rebuilds the file.
-// Note: chunks are kept in memory, so very large files (over a few hundred MB) can be a problem.
+
 export function createReceiver({ onMeta, onProgress, onComplete }) {
   let meta = null;
   let chunks = [];
