@@ -6,6 +6,7 @@ from app.utils.rate_limit import rate_limit
 from fastapi.middleware.cors import CORSMiddleware
 from pathlib import Path
 from fastapi.staticfiles import StaticFiles
+import asyncio
 app=FastAPI()
 
 
